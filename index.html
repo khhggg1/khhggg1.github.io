@@ -183,19 +183,28 @@
       box-shadow: 0 0 18px rgba(244, 207, 117, 0.26);
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 640px) {
+      .top-header {
+        top: max(12px, env(safe-area-inset-top));
+      }
       .dock {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: min(94vw, 380px);
         gap: 6px;
-        padding: 6px 8px;
+        padding: 6px;
+        border-radius: 999px;
       }
       .dock-btn {
-        font-size: 12.5px;
-        padding: 9px 12px;
+        width: 100%;
+        font-size: 12px;
+        padding: 9px 4px;
+        gap: 3px;
       }
       .hint-toast {
         font-size: 11px;
         padding: 6px 12px;
-        bottom: calc(max(18px, env(safe-area-inset-bottom)) + 64px);
+        bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px);
       }
     }
 
@@ -738,8 +747,8 @@
         gx: 0, gy: 0, gz: 0,
         x: tx, y: ty, z: tz,
         sprite,
-        size: 6 + Math.random() * 8.5,
-        alpha: 0.45 + Math.random() * 0.48,
+        size: 4.2 + Math.random() * 5.2,
+        alpha: 0.36 + Math.random() * 0.42,
         phase: Math.random() * Math.PI * 2,
         speed: 0.8 + Math.random() * 1.8,
         tFrac: t
@@ -763,8 +772,8 @@
         gx: 0, gy: 0, gz: 0,
         x: tx, y: ty, z: tz,
         sprite: Math.random() > 0.35 ? "gold" : "amber",
-        size: 9 + Math.random() * 7,
-        alpha: 0.78 + Math.random() * 0.22,
+        size: 6.2 + Math.random() * 4.5,
+        alpha: 0.72 + Math.random() * 0.24,
         phase: t * 14,
         speed: 2.2,
         tFrac: t
@@ -788,8 +797,8 @@
         gx: 0, gy: 0, gz: 0,
         x: tx, y: ty, z: tz,
         sprite,
-        size: 13 + Math.random() * 11,
-        alpha: 0.82 + Math.random() * 0.18,
+        size: 9.5 + Math.random() * 7.5,
+        alpha: 0.78 + Math.random() * 0.2,
         phase: Math.random() * Math.PI * 2,
         speed: 1.5 + Math.random() * 2.5,
         tFrac: t
@@ -811,8 +820,8 @@
         gx: 0, gy: 0, gz: 0,
         x: tx, y: ty, z: tz,
         sprite: "amber",
-        size: 8 + Math.random() * 6,
-        alpha: 0.6 + Math.random() * 0.35,
+        size: 5.5 + Math.random() * 4.0,
+        alpha: 0.5 + Math.random() * 0.32,
         phase: Math.random() * Math.PI * 2,
         speed: 1.2,
         tFrac: 1
@@ -834,8 +843,8 @@
         gx: 0, gy: 0, gz: 0,
         x: tx, y: ty, z: tz,
         sprite: i % 3 === 0 ? "ice" : "gold",
-        size: 6 + Math.random() * 7,
-        alpha: 0.35 + Math.random() * 0.45,
+        size: 4.5 + Math.random() * 4.8,
+        alpha: 0.32 + Math.random() * 0.38,
         phase: angle,
         speed: 1.6,
         tFrac: 1
@@ -858,7 +867,7 @@
         radius: 20 + Math.random() * 18,
         speed: 1.1 + Math.random() * 1.4,
         yOff: (Math.random() - 0.5) * 18,
-        size: 7 + Math.random() * 6,
+        size: 5 + Math.random() * 4.2,
         phase: Math.random() * Math.PI * 2
       });
     }
@@ -868,7 +877,7 @@
       const count = Math.max(CONFIG.polaroids.length, 1);
       const baseAngle = (idx / count) * Math.PI * 2;
       const tFrac = 0.32 + ((idx % 3) * 0.21);
-      const orbitR = tFrac * TREE_MAX_RADIUS + 76;
+      const orbitR = tFrac * TREE_MAX_RADIUS + (isMobile ? 42 : 70);
       const ty = TREE_TOP_Y + tFrac * TREE_HEIGHT;
       const g = randomGalaxyPos(160, 340);
       return {
@@ -908,7 +917,7 @@
       vy: 18 + Math.random() * 28,
       drift: 0.6 + Math.random() * 1.4,
       phase: Math.random() * Math.PI * 2,
-      size: 4 + Math.random() * 6,
+      size: 3.2 + Math.random() * 4.2,
       alpha: 0.3 + Math.random() * 0.55
     }));
 
@@ -957,8 +966,8 @@
     let rotX = 0.08;
     let velY = 0.0028;
     let velX = 0;
-    let zoom = isMobile ? 0.82 : 1.0;
-    let targetZoom = zoom;
+    let zoom = 1.0;
+    let targetZoom = 1.0;
 
     let isDragging = false;
     let dragDistance = 0;
@@ -1031,7 +1040,7 @@
         const pts = Array.from(activePointers.values());
         const dist = getPointerDistance(pts[0], pts[1]);
         if (pinchStartDist > 0) {
-          targetZoom = Math.min(1.65, Math.max(0.55, pinchStartZoom * (dist / pinchStartDist)));
+          targetZoom = Math.min(1.65, Math.max(0.65, pinchStartZoom * (dist / pinchStartDist)));
         }
         return;
       }
@@ -1097,7 +1106,7 @@
       e.preventDefault();
       dismissHint();
       const delta = -e.deltaY * 0.0009;
-      targetZoom = Math.min(1.65, Math.max(0.55, targetZoom + delta));
+      targetZoom = Math.min(1.65, Math.max(0.65, targetZoom + delta));
     }, { passive: false });
 
     // =========================================================================
@@ -1112,8 +1121,8 @@
     }
 
     function drawPolaroidCardOnCanvas(node, sx, sy, scale, angle) {
-      const cardW = 54 * scale;
-      const cardH = 68 * scale;
+      const cardW = (width < 640 ? 40 : 50) * scale;
+      const cardH = cardW * 1.26;
       const pad = 4.5 * scale;
       const photoW = cardW - pad * 2;
       const photoH = photoW;
@@ -1217,7 +1226,7 @@
     }
 
     function drawApexStar(sx, sy, scale, time) {
-      const outerR = (21 + Math.sin(time * 3.2) * 2.2) * scale;
+      const outerR = (18 + Math.sin(time * 3.2) * 1.8) * scale;
       const innerR = outerR * 0.42;
 
       // 外围辉光
@@ -1344,10 +1353,14 @@
       }
 
       // 3D 相机投影参数
-      const focal = Math.min(width, height) * 0.92;
-      const camDist = 610 / zoom;
+      const narrow = width < 768;
+      const focal = 920;
+      const targetTreeH = narrow
+        ? Math.min(height * 0.56, width * 1.08)
+        : Math.min(height * 0.58, width * 0.82);
+      const baseScale = (targetTreeH / TREE_HEIGHT) * zoom;
       const centerX = width * 0.5;
-      const centerY = height * (isMobile ? 0.51 : 0.53);
+      const centerY = height * (narrow ? 0.50 : 0.52);
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX);
@@ -1376,10 +1389,10 @@
         }
 
         const r = rotatePoint(lx, ly, lz, cosY, sinY, cosX, sinX);
-        const depth = focal + camDist + r.z;
-        if (depth <= 10) continue;
+        const depth = focal + r.z;
+        if (depth <= 100) continue;
 
-        const scale = focal / depth;
+        const scale = baseScale * (focal / depth);
         const sx = centerX + r.x * scale;
         const sy = centerY + r.y * scale;
 
@@ -1410,9 +1423,9 @@
         }
         const fx = f.x + Math.sin(time * f.drift + f.phase) * 26;
         const r = rotatePoint(fx, f.y, f.z, cosY * 0.35, sinY * 0.35, cosX * 0.2, sinX * 0.2);
-        const depth = focal + camDist + r.z;
-        if (depth <= 10) continue;
-        const scale = focal / depth;
+        const depth = focal + r.z;
+        if (depth <= 100) continue;
+        const scale = baseScale * (focal / depth);
         const sx = centerX + r.x * scale;
         const sy = centerY + r.y * scale;
         if (sx < -30 || sx > width + 30 || sy < -30 || sy > height + 30) continue;
@@ -1442,9 +1455,9 @@
       // 5. 树顶闪耀之星与环绕微粒
       const starLocalY = TREE_TOP_Y - 12 + (-20 - (TREE_TOP_Y - 12)) * morph;
       const starRot = rotatePoint(0, starLocalY, 0, cosY, sinY, cosX, sinX);
-      const starDepth = focal + camDist + starRot.z;
-      if (starDepth > 10) {
-        const starScale = focal / starDepth;
+      const starDepth = focal + starRot.z;
+      if (starDepth > 100) {
+        const starScale = baseScale * (focal / starDepth);
         const starSX = centerX + starRot.x * starScale;
         const starSY = centerY + starRot.y * starScale;
         drawApexStar(starSX, starSY, starScale * (1 - morph * 0.2), time);
@@ -1457,9 +1470,9 @@
           const az = Math.sin(a) * sp.radius;
           const ay = starLocalY + sp.yOff + Math.sin(time * 2 + sp.phase) * 4;
           const ar = rotatePoint(ax, ay, az, cosY, sinY, cosX, sinX);
-          const ad = focal + camDist + ar.z;
-          if (ad <= 10) continue;
-          const sc = focal / ad;
+          const ad = focal + ar.z;
+          if (ad <= 100) continue;
+          const sc = baseScale * (focal / ad);
           const sz = sp.size * sc;
           ctx.globalAlpha = (0.55 + 0.45 * Math.sin(time * 4 + sp.phase)) * (1 - morph * 0.45);
           ctx.drawImage(SPRITES.gold, centerX + ar.x * sc - sz, centerY + ar.y * sc - sz, sz * 2, sz * 2);
@@ -1482,10 +1495,10 @@
         const lz = tz + (node.gz - tz) * morph;
 
         const r = rotatePoint(lx, ly, lz, cosY, sinY, cosX, sinX);
-        const depth = focal + camDist + r.z;
-        if (depth <= 10) continue;
+        const depth = focal + r.z;
+        if (depth <= 100) continue;
 
-        const scale = focal / depth;
+        const scale = baseScale * (focal / depth);
         node._camZ = r.z;
         projectedCards.push({
           node,
