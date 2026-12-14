@@ -618,6 +618,7 @@
     const toggleMusicBtn = document.getElementById("toggleMusicBtn");
 
     const letterModal = document.getElementById("letterModal");
+    const letterBodyEl = letterModal.querySelector(".letter-body");
     const closeLetterBtn = document.getElementById("closeLetterBtn");
     const letterSalutation = document.getElementById("letterSalutation");
     const letterParagraphsEl = document.getElementById("letterParagraphs");
@@ -1548,6 +1549,22 @@
     //  圣诞来信弹窗（打字机逐段显现）与拍立得详情弹窗
     // =========================================================================
     let typewriterTimer = null;
+    let letterAutoScroll = true;
+
+    letterBodyEl.addEventListener("scroll", () => {
+      const distToBottom = letterBodyEl.scrollHeight - letterBodyEl.scrollTop - letterBodyEl.clientHeight;
+      if (distToBottom > 36) {
+        letterAutoScroll = false;
+      } else if (distToBottom <= 24) {
+        letterAutoScroll = true;
+      }
+    }, { passive: true });
+
+    function scrollLetterToBottom() {
+      if (letterAutoScroll) {
+        letterBodyEl.scrollTop = letterBodyEl.scrollHeight;
+      }
+    }
 
     function stopTypewriter() {
       if (typewriterTimer) {
@@ -1571,6 +1588,8 @@
       });
 
       letterModal.classList.add("open");
+      letterAutoScroll = true;
+      letterBodyEl.scrollTop = 0;
       dismissHint();
 
       let pIndex = 0;
@@ -1583,6 +1602,8 @@
         if (pIndex >= CONFIG.letterParagraphs.length) {
           cursor.remove();
           letterSignEl.classList.add("visible");
+          scrollLetterToBottom();
+          requestAnimationFrame(scrollLetterToBottom);
           return;
         }
 
@@ -1592,10 +1613,12 @@
         if (charIndex <= fullText.length) {
           currentP.textContent = fullText.slice(0, charIndex);
           currentP.appendChild(cursor);
+          scrollLetterToBottom();
           charIndex++;
           typewriterTimer = setTimeout(typeNext, 28);
         } else {
           currentP.textContent = fullText;
+          scrollLetterToBottom();
           pIndex++;
           charIndex = 0;
           typewriterTimer = setTimeout(typeNext, 220);
